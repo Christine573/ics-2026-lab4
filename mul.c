@@ -22,6 +22,66 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+        int i, j, k, ii, jj, kk;
+    int a;
+    int s0, s1, s2, s3, s4, s5, s6, s7;
+
+
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+            C[i][j] = 0;
+        }
+    }
+
+   
+    for (ii = 0; ii < N; ii += 4) {
+        for (jj = 0; jj + 7 < N; jj += 8) {
+            for (kk = 0; kk < M; kk += 8) {
+                for (i = ii; i < ii + 4 && i < N; i++) {
+                    s0 = C[i][jj];
+                    s1 = C[i][jj + 1];
+                    s2 = C[i][jj + 2];
+                    s3 = C[i][jj + 3];
+                    s4 = C[i][jj + 4];
+                    s5 = C[i][jj + 5];
+                    s6 = C[i][jj + 6];
+                    s7 = C[i][jj + 7];
+
+                    for (k = kk; k < kk + 8 && k < M; k++) {
+                        a = A[i][k];
+                        s0 += a * B[k][jj];
+                        s1 += a * B[k][jj + 1];
+                        s2 += a * B[k][jj + 2];
+                        s3 += a * B[k][jj + 3];
+                        s4 += a * B[k][jj + 4];
+                        s5 += a * B[k][jj + 5];
+                        s6 += a * B[k][jj + 6];
+                        s7 += a * B[k][jj + 7];
+                    }
+
+                    C[i][jj] = s0;
+                    C[i][jj + 1] = s1;
+                    C[i][jj + 2] = s2;
+                    C[i][jj + 3] = s3;
+                    C[i][jj + 4] = s4;
+                    C[i][jj + 5] = s5;
+                    C[i][jj + 6] = s6;
+                    C[i][jj + 7] = s7;
+                }
+            }
+        }
+    }
+
+    
+    for (j = (N / 8) * 8; j < N; j++) {
+        for (i = 0; i < N; i++) {
+            s0 = 0;
+            for (k = 0; k < M; k++) {
+                s0 += A[i][k] * B[k][j];
+            }
+            C[i][j] = s0;
+        }
+    }
 }
 
 /*

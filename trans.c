@@ -22,7 +22,102 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
+    int block_row, block_col, i, j;
+    int diagonal_value = 0;
+    int diagonal_index = 0;
+    if (M == 61 && N == 67) {
+        for (block_row = 0; block_row < N; block_row += 16) {
+            for (block_col = 0; block_col < M; block_col += 16) {
+                for (i = block_row; i < block_row + 16 && i < N; i++) {
+                    for (j = block_col; j < block_col + 16 && j < M; j++) {
+                        B[j][i] = A[i][j];
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (M == 64 && N == 64) {
+        int a0, a1, a2, a3, a4, a5, a6, a7;
+
+        for (block_row = 0; block_row < N; block_row += 8) {
+            for (block_col = 0; block_col < M; block_col += 8) {
+
+                
+                for (i = 0; i < 4; i++) {
+                    a0 = A[block_row + i][block_col];
+                    a1 = A[block_row + i][block_col + 1];
+                    a2 = A[block_row + i][block_col + 2];
+                    a3 = A[block_row + i][block_col + 3];
+                    a4 = A[block_row + i][block_col + 4];
+                    a5 = A[block_row + i][block_col + 5];
+                    a6 = A[block_row + i][block_col + 6];
+                    a7 = A[block_row + i][block_col + 7];
+
+                    B[block_col][block_row + i] = a0;
+                    B[block_col + 1][block_row + i] = a1;
+                    B[block_col + 2][block_row + i] = a2;
+                    B[block_col + 3][block_row + i] = a3;
+                    B[block_col][block_row + i + 4] = a4;
+                    B[block_col + 1][block_row + i + 4] = a5;
+                    B[block_col + 2][block_row + i + 4] = a6;
+                    B[block_col + 3][block_row + i + 4] = a7;
+                }
+
+                
+                for (j = 0; j < 4; j++) {
+                    a0 = B[block_col + j][block_row + 4];
+                    a1 = B[block_col + j][block_row + 5];
+                    a2 = B[block_col + j][block_row + 6];
+                    a3 = B[block_col + j][block_row + 7];
+
+                    a4 = A[block_row + 4][block_col + j];
+                    a5 = A[block_row + 5][block_col + j];
+                    a6 = A[block_row + 6][block_col + j];
+                    a7 = A[block_row + 7][block_col + j];
+
+                    B[block_col + j][block_row + 4] = a4;
+                    B[block_col + j][block_row + 5] = a5;
+                    B[block_col + j][block_row + 6] = a6;
+                    B[block_col + j][block_row + 7] = a7;
+
+                    B[block_col + j + 4][block_row] = a0;
+                    B[block_col + j + 4][block_row + 1] = a1;
+                    B[block_col + j + 4][block_row + 2] = a2;
+                    B[block_col + j + 4][block_row + 3] = a3;
+                }
+
+                
+                for (i = 4; i < 8; i++) {
+                    for (j = 4; j < 8; j++) {
+                        B[block_col + j][block_row + i] =
+                            A[block_row + i][block_col + j];
+                    }
+                }
+            }
+        }
+        return;
+    }
+    for (block_row = 0; block_row < N; block_row += 8) {
+        for (block_col = 0; block_col < M; block_col += 8) {
+            for (i = block_row; i < block_row + 8 && i < N; i++) {
+                for (j = block_col; j < block_col + 8 && j < M; j++) {
+                    if (i != j) {
+                        B[j][i] = A[i][j];
+                    } else {
+                        diagonal_value = A[i][j];
+                        diagonal_index = i;
+                    }
+                }
+
+                if (block_row == block_col && i < M) {
+                    B[diagonal_index][diagonal_index] = diagonal_value;
+                }
+            }
+        }
+    }
 }
+
 
 /*
  * You can define additional transpose functions below. We've defined
